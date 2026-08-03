@@ -784,6 +784,37 @@ litert_bin(
     deps = [":benchmark_model_main"] + litert_gpu_accelerator_deps(),
 )
 
+cc_library(
+    name = "eio_litert_token_bench_main",
+    srcs = ["eio_litert_token_bench.cc"],
+    deps = [
+        "//litert/c:litert_common",
+        "//litert/cc:litert_common",
+        "//litert/cc:litert_compiled_model",
+        "//litert/cc:litert_element_type",
+        "//litert/cc:litert_environment",
+        "//litert/cc:litert_environment_options",
+        "//litert/cc:litert_expected",
+        "//litert/cc:litert_options",
+        "//litert/cc:litert_ranked_tensor_type",
+        "//litert/cc:litert_tensor_buffer",
+        "//litert/cc/options:litert_cpu_options",
+        "//litert/cc/options:litert_gpu_options",
+        "//litert/cc/options:litert_qualcomm_options",
+        "//litert/cc/options:litert_runtime_options",
+        "//tflite/schema:schema_fbs",
+        "@com_google_absl//absl/types:span",
+    ],
+)
+
+litert_bin(
+    name = "eio_litert_token_bench",
+    data = litert_gpu_accelerator_prebuilts(),
+    export_litert_only = True,
+    ungrte = True,
+    deps = [":eio_litert_token_bench_main"] + litert_gpu_accelerator_deps(),
+)
+
 cc_binary(
     name = "benchmark_model_allgpu",
     deps = [

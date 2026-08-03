@@ -345,20 +345,55 @@ else()
     )
 endif()
 
+# EIO token throughput benchmark
+add_executable(eio_litert_token_bench
+    eio_litert_token_bench.cc
+)
+
+target_include_directories(eio_litert_token_bench
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+        ${CMAKE_CURRENT_SOURCE_DIR}/../..
+        ${TENSORFLOW_SOURCE_DIR}
+)
+
+if(ANDROID OR APPLE)
+    target_link_libraries(eio_litert_token_bench
+        PRIVATE
+            ${LITERT_TOOL_COMMON_LIBS}
+            tensorflow-lite
+            ${ABSEIL_TOOL_LIBS}
+            Threads::Threads
+    )
+else()
+    target_link_libraries(eio_litert_token_bench
+        PRIVATE
+            Threads::Threads
+            tensorflow-lite
+            "-Wl,--start-group"
+            ${ABSEIL_TOOL_LIBS}
+            ${LITERT_TOOL_COMMON_LIBS}
+            "-Wl,--end-group"
+            ${CMAKE_DL_LIBS}
+    )
+endif()
+
 # Platform-specific configurations for all executables
 if(LITERT_PLATFORM_ANDROID)
     target_link_libraries(run_model PRIVATE ${LOG_LIB})
     target_link_libraries(analyze_model PRIVATE ${LOG_LIB})
     target_link_libraries(apply_plugin_main PRIVATE ${LOG_LIB})
     target_link_libraries(extract_bytecode PRIVATE ${LOG_LIB})
+    target_link_libraries(eio_litert_token_bench PRIVATE ${LOG_LIB})
     # Statically link TFLite GPU/GL core objects for tool executables on Android.
     if(TARGET litert_tflite_gpu_gl_core)
         target_link_libraries(run_model PRIVATE litert_tflite_gpu_gl_core)
         target_link_libraries(apply_plugin_main PRIVATE litert_tflite_gpu_gl_core)
+        target_link_libraries(eio_litert_token_bench PRIVATE litert_tflite_gpu_gl_core)
     endif()
 endif()
 
 # Install targets
-install(TARGETS run_model analyze_model apply_plugin_main extract_bytecode
+install(TARGETS run_model analyze_model apply_plugin_main extract_bytecode eio_litert_token_bench
     RUNTIME DESTINATION bin
 )
